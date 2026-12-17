@@ -10,7 +10,7 @@ readme = { file = "README.rst", content-type = "text/x-rst" }
 requires-python = ">=3.11"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
-authors = [{ name = "Julian Hammer", email = "julian.hammer@fau.de" }}
+authors = [{ name = "Julian Hammer", email = "julian.hammer@fau.de" }]
 maintainers = [{ email = "nhr-osaca@fau.de"}]
 keywords = ["hpc", "performance", "benchmark", "analysis", "cache", "simulator"]
 classifiers = [
