@@ -17,7 +17,7 @@ Currently supported features:
  * Write-combining with sub-blocking
  * Tracking of cacheline states (e.g., using dirty bits)
  * Speed (core is implemented in C)
- * Python 2.7+ and 3.4+ support, with no other dependencies
+ * Python 3.11+ support, with no other dependencies
 
 Planned features:
  * Report cachelines on all levels (preliminary support through ``backend.verbosity > 0``)

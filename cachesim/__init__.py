@@ -5,9 +5,9 @@ from .cache import *
 
 __version__ = '0.3.1'
 
-# To trigger travis deployment to pypi, do the following:
-# 1. Increment __version___
-# 2. commit to RRZE-HPC/pycachesim's master branch
-# 3. wait for travis to complete successful (unless already tested)
-# 4. tag commit with 'v{}'.format(__version__) (`git tag vX.Y.Z`)
-# 5. push tag to github (`git push origin vX.Y.Z` or push all tags with `git push --tags`)
+# To release to PyPI (done by .github/workflows/test-n-publish.yml):
+# 1. Increment __version__
+# 2. Commit and push to RRZE-HPC/pycachesim's master branch; wait for CI to pass
+# 3. Tag the commit with 'v{}'.format(__version__) (`git tag vX.Y.Z`)
+# 4. Push the tag (`git push origin vX.Y.Z`); CI checks that the tag matches
+#    __version__, builds the sdist, and uploads it to PyPI

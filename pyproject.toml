@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pycachesim"
+dynamic = ["version"]
+description = "Python Cache Hierarchy Simulator"
+readme = { file = "README.rst", content-type = "text/x-rst" }
+requires-python = ">=3.11"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [{ name = "Julian Hammer", email = "julian.hammer@fau.de" }]
+keywords = ["hpc", "performance", "benchmark", "analysis", "cache", "simulator"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Software Development",
+    "Topic :: Utilities",
+    "Programming Language :: C",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+
+[project.urls]
+Homepage = "https://github.com/RRZE-HPC/pycachesim"
+Source = "https://github.com/RRZE-HPC/pycachesim"
+Issues = "https://github.com/RRZE-HPC/pycachesim/issues"
+
+[tool.setuptools]
+packages = ["cachesim"]
+
+[tool.setuptools.package-data]
+cachesim = ["*.h"]
+
+[tool.setuptools.dynamic]
+version = { attr = "cachesim.__version__" }
