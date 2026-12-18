@@ -3,7 +3,7 @@ from __future__ import absolute_import
 
 from .cache import *
 
-__version__ = '0.3.1'
+__version__ = '0.3.2'
 
 # To release to PyPI (done by .github/workflows/test-n-publish.yml):
 # 1. Increment __version__
