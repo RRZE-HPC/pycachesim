@@ -1,48 +1,85 @@
 name: test-n-publish
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  test-n-publish:
+  test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python-major-version: [3]
-        python-minor-version: [8, 9, 10, 11, 12, 13]
-    env:
-      python-version: ${{ format('{0}.{1}', matrix.python-major-version, matrix.python-minor-version) }}
-
-    
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
-    - uses: actions/checkout@v2
-    - uses: actions/setup-python@v2
-      name: Set up Python ${{ matrix.python-version }}
-      with:
-        python-version: ${{ matrix.python-version }}
-    - name: Install Pip
-      run: |
-        python -m pip install --upgrade pip
-    - name: Install Python dependencies
-      run: |
-        python -m pip install codecov requests
-    - name: Install Python setuptools
-      if: ${{ (matrix.python-major-version == 3 && matrix.python-minor-version >= 12) || matrix.python-major-version > 3 }}
-      run: |
-        python -m pip install setuptools
-    - name: Install PyCacheSim
-      run: |
-        python -m pip install -e .
-    - name: Test
-      run: |
-        coverage run -p tests/all_tests.py
-    - uses: codecov/codecov-action@v1
-    - name: Build package
-      run: |
-        python setup.py build sdist
-    - name: Publish to PyPI
-      if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags')
-      uses: pypa/gh-action-pypi-publish@release/v1
-      with:
-        skip_existing: true
-        user: __token__
-        password: ${{ secrets.pypi_password }}
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        name: Set up Python ${{ matrix.python-version }}
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install coverage
+          python -m pip install .
+      - name: Test
+        # sys.path[0] is tests/, so this exercises the installed package
+        run: |
+          coverage run -p --source=cachesim tests/all_tests.py
+          coverage combine
+          coverage xml
+      - uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          fail_ci_if_error: false
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - name: Build sdist
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build --sdist
+          twine check --strict dist/*
+      - name: Smoke-test the sdist
+        run: |
+          python -m venv /tmp/sdist-venv
+          /tmp/sdist-venv/bin/python -m pip install dist/*.tar.gz
+          /tmp/sdist-venv/bin/python tests/all_tests.py
+      - name: Check that tag matches __version__
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          expected="dist/pycachesim-${GITHUB_REF_NAME#v}.tar.gz"
+          if [ ! -f "$expected" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match cachesim.__version__ (built: $(ls dist))"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          password: ${{ secrets.pypi_password }}
